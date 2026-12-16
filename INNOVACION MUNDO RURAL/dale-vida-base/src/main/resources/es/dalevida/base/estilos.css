@@ -1,0 +1,90 @@
+/* Hoja de estilos de toda la aplicación (colores del campo: verdes y tierra). */
+
+.root {
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f1ea;
+}
+
+/* ---- Pantalla de carga ---- */
+.splash {
+    -fx-background-color: #f3f1ea;
+}
+.splash-titulo {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f5233;
+}
+.splash-subtitulo {
+    -fx-text-fill: #6b6b5e;
+}
+
+/* ---- Cabecera ---- */
+.cabecera {
+    -fx-background-color: #3f6b3a;
+    -fx-padding: 14 22;
+}
+.cabecera-titulo {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* ---- Menú lateral ---- */
+.menu {
+    -fx-background-color: #24362a;
+    -fx-pref-width: 190;
+    -fx-padding: 20 14;
+}
+.menu-seccion {
+    -fx-text-fill: #a8c49a;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 0 2 6;
+}
+.menu-boton {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-alignment: center-left;
+    -fx-pref-width: 160;
+    -fx-padding: 9 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.menu-boton:hover {
+    -fx-background-color: #3f6b3a;
+}
+
+/* ---- Contenido ---- */
+.contenido {
+    -fx-padding: 22;
+}
+.tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 22;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 12, 0, 0, 2);
+}
+.titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f5233;
+}
+.ayuda {
+    -fx-text-fill: #6b6b5e;
+    -fx-font-size: 12px;
+}
+
+/* ---- Botones ---- */
+.boton-principal, .boton-secundario, .boton-peligro {
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-padding: 7 16;
+    -fx-cursor: hand;
+}
+.boton-principal { -fx-background-color: #3f6b3a; }
+.boton-principal:hover { -fx-background-color: #2f5233; }
+.boton-secundario { -fx-background-color: #7a6a4f; }
+.boton-secundario:hover { -fx-background-color: #5f523c; }
+.boton-peligro { -fx-background-color: #b23b2e; }
+.boton-peligro:hover { -fx-background-color: #8e2e24; }

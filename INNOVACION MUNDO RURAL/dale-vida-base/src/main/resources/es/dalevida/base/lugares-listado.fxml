@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Listado de lugares con buscador -->
+<VBox xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="es.dalevida.base.o1controller.ListadoLugaresController"
+      spacing="15"
+      styleClass="tarjeta">
+
+    <Label text="Lugares" styleClass="titulo"/>
+
+    <!-- Buscador -->
+    <HBox spacing="10">
+        <TextField fx:id="txtBuscar" promptText="Nombre del lugar o del municipio"
+                   onAction="#buscar" prefWidth="300"/>
+        <ComboBox fx:id="cmbCategoria" promptText="Todas las categorías" prefWidth="220"/>
+        <Button text="Buscar" onAction="#buscar" styleClass="boton-principal"/>
+        <Button text="Quitar filtros" onAction="#quitarFiltros" styleClass="boton-secundario"/>
+    </HBox>
+
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="250"/>
+            <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="150"/>
+            <TableColumn fx:id="colMunicipio" text="Municipio" prefWidth="200"/>
+            <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="120"/>
+            <TableColumn fx:id="colHorario" text="Horario" prefWidth="200"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="lblTotal"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Nuevo" onAction="#nuevo" styleClass="boton-principal"/>
+        <Button fx:id="btnModificar" text="Modificar" onAction="#modificar" styleClass="boton-secundario"/>
+        <Button fx:id="btnEliminar" text="Eliminar" onAction="#eliminar" styleClass="boton-peligro"/>
+    </HBox>
+</VBox>

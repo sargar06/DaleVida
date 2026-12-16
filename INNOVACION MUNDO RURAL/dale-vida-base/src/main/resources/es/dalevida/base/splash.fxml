@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Pantalla de carga: comprueba la conexión con la base de datos -->
+<VBox xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="es.dalevida.base.o1controller.SplashController"
+      alignment="CENTER"
+      spacing="18"
+      prefWidth="460"
+      prefHeight="260"
+      styleClass="splash">
+
+    <padding>
+        <Insets top="30" right="30" bottom="30" left="30"/>
+    </padding>
+
+    <Label text="Dale Vida" styleClass="splash-titulo"/>
+    <Label text="Servicios cercanos y turismo" styleClass="splash-subtitulo"/>
+    <Label fx:id="lblEstado" text="Iniciando..."/>
+    <ProgressBar fx:id="progressBar" prefWidth="300"/>
+</VBox>

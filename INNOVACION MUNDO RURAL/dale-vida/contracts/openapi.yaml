@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: Dale Vida API
+  version: 1.1.0
+  summary: Servicios cercanos y turismo en el mundo rural.
+  description: |
+    Contrato de la API pública (v1). Es la fuente de verdad para los clientes:
+    el panel WPF (C#) y la app móvil (Kotlin) generan su cliente a partir de este archivo.
+
+    - Todo lo que hay bajo `/api/v1` es de **solo lectura** y no necesita login.
+    - Los errores siguen el estándar RFC 9457 (`application/problem+json`).
+    - Un recurso oculto o que no existe responde el **mismo** 404.
+servers:
+  - url: http://localhost:8080
+    description: Local
+tags:
+  - name: lugares
+    description: Servicios cercanos (apartado 2) y recursos turísticos (apartado 6)
+  - name: municipios
+    description: Buscador de municipios (para elegir dónde buscar)
+  - name: sistema
+    description: Salud de la API
+
+paths:
+  /api/v1/lugares:
+    get:
+      tags: [lugares]
+      operationId: buscarLugaresCercanos
+      security: []   # público, sin login
+      summary: Lugares cercanos a un punto, ordenados por distancia
+      description: Devuelve como máximo 50 resultados, del más cercano al más lejano.
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -90, maximum: 90 }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -180, maximum: 180 }
+        - name: radioKm
+          in: query
+          required: false
+          schema: { type: integer, format: int32, minimum: 1, maximum: 50, default: 10 }
+        - name: categoria
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/CategoriaLugar' }
+      responses:
+        '200':
+          description: Lista (puede estar vacía)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/LugarResumen' }
+        '400': { $ref: '#/components/responses/PeticionIncorrecta' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /api/v1/lugares/{id}:
+    get:
+      tags: [lugares]
+      operationId: obtenerLugar
+      security: []   # público, sin login
+      summary: Ficha completa de un lugar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Ficha del lugar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LugarDetalle' }
+        '400': { $ref: '#/components/responses/PeticionIncorrecta' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /api/v1/municipios:
+    get:
+      tags: [municipios]
+      operationId: buscarMunicipios
+      security: []   # público, sin login
+      summary: Buscador de municipios por nombre
+      description: |
+        Como máximo 20 resultados. No distingue mayúsculas ni tildes («alcazar» encuentra
+        «Alcázar de San Juan»). Primero los que empiezan por el texto, luego por orden alfabético.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 60 }
+      responses:
+        '200':
+          description: Lista (puede estar vacía)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: { $ref: '#/components/schemas/Municipio' }
+        '400': { $ref: '#/components/responses/PeticionIncorrecta' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /health:
+    get:
+      tags: [sistema]
+      operationId: salud
+      security: []   # público, sin login
+      summary: Comprobación de salud (para Docker y el proxy)
+      responses:
+        '200':
+          description: La API está viva y conectada a la base de datos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [UP] }
+        '503':
+          description: La API no está lista
+
+components:
+  securitySchemes:
+    supabaseJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token de Supabase Auth (ES256/RS256, audience `authenticated`, `aal2` = con MFA).
+        Solo lo usarán los endpoints de gestión (`/api/v1/gestion/**`), que llegan en el siguiente sprint.
+
+  schemas:
+    CategoriaLugar:
+      type: string
+      enum:
+        - CENTRO_SALUD
+        - FARMACIA
+        - SUPERMERCADO
+        - GASOLINERA
+        - CAJERO
+        - BANCO
+        - CORREOS
+        - AYUNTAMIENTO
+        - OFICINA_ADMIN
+        - ALOJAMIENTO_RURAL
+        - RESTAURANTE
+        - PATRIMONIO
+        - ESPACIO_NATURAL
+        - MIRADOR
+        - AREA_RECREATIVA
+
+    EstadoApertura:
+      type: string
+      description: Calculado con el horario y la hora local del municipio. DESCONOCIDO si no hay horario o no se entiende.
+      enum: [ABIERTO, CERRADO, DESCONOCIDO]
+
+    LugarResumen:
+      type: object
+      required: [id, nombre, categoria, lat, lon, distanciaM, estado]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/CategoriaLugar' }
+        lat: { type: number, format: double }
+        lon: { type: number, format: double }
+        distanciaM: { type: integer, format: int32, description: Distancia en metros }
+        estado: { $ref: '#/components/schemas/EstadoApertura' }
+
+    LugarDetalle:
+      type: object
+      required: [id, nombre, categoria, municipioIne, municipio, lat, lon, estado, verificado, actualizadoEn, precios]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/CategoriaLugar' }
+        municipioIne: { type: string, pattern: '^[0-9]{5}$' }
+        municipio: { type: string }
+        lat: { type: number, format: double }
+        lon: { type: number, format: double }
+        direccion: { type: [string, 'null'] }
+        telefono: { type: [string, 'null'] }
+        web: { type: [string, 'null'], format: uri }
+        horario: { type: [string, 'null'], description: Formato opening_hours de OpenStreetMap }
+        estado: { $ref: '#/components/schemas/EstadoApertura' }
+        verificado: { type: boolean, description: Revisado por un gestor del ayuntamiento }
+        actualizadoEn: { type: string, format: date-time }
+        precios:
+          type: array
+          description: Precios de carburante (solo gasolineras; en el resto, lista vacía).
+          items: { $ref: '#/components/schemas/PrecioCarburante' }
+
+    Combustible:
+      type: string
+      enum: [GASOLINA_95, GASOLINA_98, GASOLEO_A, GASOLEO_B, GLP]
+
+    PrecioCarburante:
+      type: object
+      required: [combustible, precio, fecha]
+      properties:
+        combustible: { $ref: '#/components/schemas/Combustible' }
+        precio: { type: number, description: 'Euros por litro, 3 decimales', exclusiveMinimum: 0, exclusiveMaximum: 10 }
+        fecha: { type: string, format: date, description: Día al que corresponde el precio (fuente Ministerio) }
+
+    Municipio:
+      type: object
+      required: [codigoIne, nombre, provincia, lat, lon]
+      properties:
+        codigoIne: { type: string, pattern: '^[0-9]{5}$' }
+        nombre: { type: string }
+        provincia: { type: string }
+        lat: { type: number, format: double }
+        lon: { type: number, format: double }
+
+    Problema:
+      type: object
+      description: Error en formato RFC 9457. Nunca incluye trazas ni detalles internos.
+      required: [status, title]
+      properties:
+        type: { type: string, format: uri-reference, default: about:blank }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        codigo:
+          type: string
+          description: Código propio para que el cliente decida qué mostrar.
+          enum: [RECURSO_NO_ENCONTRADO, ERROR_INTERNO]
+
+  responses:
+    PeticionIncorrecta:
+      description: Algún parámetro falta, tiene un tipo incorrecto o está fuera de rango
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NoEncontrado:
+      description: El recurso no existe o no es visible (misma respuesta en los dos casos)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErrorInterno:
+      description: Error inesperado del servidor
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }

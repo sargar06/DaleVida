@@ -1,0 +1,23 @@
+# Base de datos LOCAL para desarrollar sin tocar Supabase.
+# Uso (desde la carpeta infra):   docker compose -f compose.local.yaml up -d
+# Antes, copia infra/.env.example como infra/.env y pon dos contraseñas cualesquiera.
+services:
+  bd:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: dalevida
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Falta LOCAL_DB_PASSWORD en infra/.env}
+      LOCAL_APP_PASSWORD: ${LOCAL_APP_PASSWORD:?Falta LOCAL_APP_PASSWORD en infra/.env}
+    ports:
+      - "127.0.0.1:5432:5432"          # solo accesible desde tu propio ordenador
+    volumes:
+      - datos-bd:/var/lib/postgresql/data
+      - ./local/20_como_supabase.sh:/docker-entrypoint-initdb.d/20_como_supabase.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dalevida"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  datos-bd:

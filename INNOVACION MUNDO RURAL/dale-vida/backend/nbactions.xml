@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Botones de NetBeans para este proyecto (se comparte con el equipo):
+  - Run (F6)     → arranca la API con spring-boot:run, desde la carpeta backend (así lee el .env).
+  - Debug (Ctrl+F5) → igual, pero con el depurador de NetBeans conectado (puntos de ruptura).
+  Explicado en dale-vida/README.md, apartado «Abrirlo en NetBeans».
+-->
+<actions>
+    <action>
+        <actionName>run</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>spring-boot:run</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>debug</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>spring-boot:run</goal>
+        </goals>
+        <properties>
+            <spring-boot.run.jvmArguments>-agentlib:jdwp=transport=dt_socket,server=n,address=${jpda.address}</spring-boot.run.jvmArguments>
+            <jpda.listen>true</jpda.listen>
+        </properties>
+    </action>
+</actions>

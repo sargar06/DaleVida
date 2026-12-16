@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Ventana principal: cabecera arriba, menú a la izquierda y la pantalla elegida en el centro -->
+<BorderPane xmlns="http://javafx.com/javafx/26"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="es.dalevida.base.o1controller.PrincipalController">
+
+    <top>
+        <HBox styleClass="cabecera">
+            <Label text="Dale Vida · Gestión de lugares" styleClass="cabecera-titulo"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox spacing="8" styleClass="menu">
+            <Label text="LUGARES" styleClass="menu-seccion"/>
+            <Button text="Listado" onAction="#mostrarListado" styleClass="menu-boton"/>
+            <Button text="Nuevo lugar" onAction="#mostrarNuevoLugar" styleClass="menu-boton"/>
+            <Label text="DATOS" styleClass="menu-seccion"/>
+            <Button text="Municipios" onAction="#mostrarMunicipios" styleClass="menu-boton"/>
+        </VBox>
+    </left>
+
+    <center>
+        <!-- Aquí se carga cada pantalla (PrincipalController.cargarVista) -->
+        <StackPane fx:id="contenedor" styleClass="contenido"/>
+    </center>
+</BorderPane>

@@ -1,0 +1,6 @@
+# Los scripts que se ejecutan dentro de Docker (Linux) deben tener saltos de línea LF,
+# aunque el repositorio se clone en Windows.
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf

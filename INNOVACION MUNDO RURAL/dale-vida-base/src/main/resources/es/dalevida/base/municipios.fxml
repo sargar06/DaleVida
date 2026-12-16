@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Municipios: tabla, alta rápida y borrar -->
+<VBox xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="es.dalevida.base.o1controller.MunicipiosController"
+      spacing="15"
+      styleClass="tarjeta">
+
+    <Label text="Municipios" styleClass="titulo"/>
+
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colCodigo" text="Código INE" prefWidth="110"/>
+            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="280"/>
+            <TableColumn fx:id="colProvincia" text="Provincia" prefWidth="200"/>
+        </columns>
+    </TableView>
+
+    <Label text="Añadir municipio (el código INE está en la web del INE: 2 cifras de provincia + 3 de municipio)"
+           styleClass="ayuda"/>
+    <HBox spacing="10">
+        <TextField fx:id="txtCodigo" promptText="24089" prefWidth="90"/>
+        <TextField fx:id="txtNombre" promptText="Nombre" prefWidth="240"/>
+        <TextField fx:id="txtProvincia" promptText="Provincia" prefWidth="180"/>
+        <Button fx:id="btnAnadir" text="Añadir" onAction="#anadir" styleClass="boton-principal"/>
+        <Button fx:id="btnEliminar" text="Eliminar seleccionado" onAction="#eliminar" styleClass="boton-peligro"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,13 @@
+# Datos de conexión con contraseña: NUNCA a GitHub.
+# (Se sube solo la plantilla bd.properties.example)
+bd.properties
+
+# Lo que genera Maven al compilar
+target/
+
+# Cosas personales de NetBeans
+nb-configuration.xml
+
+# Ficheros descargados de las fuentes de datos (cada uno descarga el más reciente).
+# Ver datos/LEEME.md
+datos/*.csv

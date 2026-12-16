@@ -1,0 +1,35 @@
+# PostgreSQL en tu ordenador (OPCIONAL). Sirve para probar sin Internet o sin Supabase.
+#
+#   Arrancar:  docker compose up -d
+#   Parar:     docker compose down
+#   Empezar de cero (borra los datos):  docker compose down -v
+#
+# La primera vez ejecuta solo los scripts de sql/ (tablas, seguridad, ejemplos, municipios de CLM...).
+# Si ya lo tenías creado de antes, para que coja los scripts nuevos: docker compose down -v y up -d.
+# Contraseñas de aquí: solo valen para este PostgreSQL local, escuchando únicamente
+# en tu ordenador (127.0.0.1). En Supabase las contraseñas son otras y no se escriben aquí.
+services:
+  bd:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: dalevida
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-postgres-123
+    ports:
+      # 5433 para no chocar con el PostgreSQL de clase (que suele usar el 5432)
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./sql/01_tablas.sql:/docker-entrypoint-initdb.d/01_tablas.sql:ro
+      - ./sql/02_seguridad.sql:/docker-entrypoint-initdb.d/02_seguridad.sql:ro
+      - ./sql/03_datos_ejemplo.sql:/docker-entrypoint-initdb.d/03_datos_ejemplo.sql:ro
+      - ./sql/04_municipios_clm.sql:/docker-entrypoint-initdb.d/04_municipios_clm.sql:ro
+      - ./sql/05_importaciones.sql:/docker-entrypoint-initdb.d/05_importaciones.sql:ro
+      - ./sql/local/99_password_local.sql:/docker-entrypoint-initdb.d/99_password_local.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dalevida"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  datos:

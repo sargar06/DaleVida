@@ -1,0 +1,56 @@
+# Configuración de la API Dale Vida.
+# NINGÚN secreto aquí: todo lo sensible llega por variables de entorno (ver .env.example).
+# Si falta una variable, la aplicación NO arranca (fail-fast).
+
+spring:
+  application.name: dalevida-api
+  # En local lee el archivo .env (que nunca se sube a Git). En producción no existe y se ignora.
+  config.import: optional:file:.env[.properties]
+  threads.virtual.enabled: true
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}            # dalevida_app: permisos mínimos
+    password: ${DB_PASSWORD}
+    hikari.maximum-pool-size: 5     # el plan gratuito de Supabase admite pocas conexiones
+
+  flyway:
+    user: ${DB_MIGRATION_USER}      # postgres: solo para crear/cambiar tablas
+    password: ${DB_MIGRATION_PASSWORD}
+    schemas: dalevida
+
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate    # Hibernate COMPRUEBA que las tablas cuadran; nunca las crea
+
+  mvc.problemdetails.enabled: true  # errores en formato RFC 9457
+
+server:
+  shutdown: graceful
+  forward-headers-strategy: native # lee la IP real cuando hay un proxy delante
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints.web:
+    base-path: /
+    exposure.include: health
+  endpoint.health.show-details: never
+
+dalevida:
+  supabase-auth-issuer: ${SUPABASE_AUTH_ISSUER}
+  supabase-jwks-uri: ${SUPABASE_JWKS_URI}
+
+  importacion:
+    carburantes:
+      # Lista blanca (SEGURIDAD §5): el importador SOLO llama a esta dirección.
+      # Es un servicio público del Ministerio, sin clave.
+      url: https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes
+      # Provincias que se importan (código INE de 2 cifras, separadas por comas).
+      # 13 = Ciudad Real, provisional hasta que el equipo elija la zona piloto (SPEC, pregunta 1).
+      provincias: ${CARBURANTES_PROVINCIAS:13}
+      # true = importar nada más arrancar (para probar en local). En producción, false.
+      al-arrancar: ${IMPORTAR_CARBURANTES_AL_ARRANCAR:false}
+      # Todos los días a las 05:30, hora de Madrid. "-" la desactiva.
+      cron: ${CARBURANTES_CRON:0 30 5 * * *}

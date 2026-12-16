@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Archivo de configuración de Maven del proyecto base de Dale Vida.
+
+    Es el mismo tipo de proyecto que hacemos en Acceso a Datos
+    (JavaFX + capas o0dto ... o4repository), con estas piezas:
+      - JavaFX: ventanas (FXML) y controles.
+      - Driver JDBC de PostgreSQL: hablar con Supabase (que es PostgreSQL).
+      - JUnit: tests sencillos que NO necesitan base de datos.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>es.dalevida</groupId>
+    <artifactId>dalevida-base</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>Dale Vida · proyecto base</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Java 25 (LTS). Si tienes el JDK 26 de clase, también vale: compila para 25. -->
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <javafx.version>26.0.2</javafx.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <junit.version>5.13.4</junit.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- Controles JavaFX: Button, TextField, TableView, ComboBox... -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- Cargar las ventanas desde ficheros .fxml (FXMLLoader). -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!--
+            Driver JDBC de PostgreSQL.
+            Solo hace falta al ejecutar (runtime): en el código usamos
+            las clases estándar java.sql (Connection, PreparedStatement...).
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- JUnit 5: solo para los tests (src/test). -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- Compila los .java -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+
+            <!-- Ejecuta los tests (mvn test o "Test" en NetBeans) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+            </plugin>
+
+            <!--
+                Ejecuta la aplicación: mvn javafx:run (o "Run" en NetBeans).
+                Se arranca desde Launcher, igual que en el proyecto de clase.
+            -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>es.dalevida.base.Launcher</mainClass>
+                    <options>
+                        <!-- Quita un aviso de Java 25 al cargar las librerías nativas de JavaFX -->
+                        <option>--enable-native-access=javafx.graphics</option>
+                    </options>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
